@@ -1,0 +1,1 @@
+{"batch":"b-74","sheet":"route@1","stages":[{"id":"cabinet","profile":"workbench","approved":["monitor"],"exportable":["mode","anchor"]},{"id":"bench","profile":"precision","approved":["normal","balance"],"importable":["mode","anchor"],"readsPerOrder":1}],"release":["normal","balance","monitor"],"values":{"feeler":"1100","sample":"40","trim":"2"}}

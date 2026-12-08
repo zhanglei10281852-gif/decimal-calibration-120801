@@ -1,0 +1,10 @@
+module tie@2
+input drift : tick [0.0, 40.0] increment 0.1 required
+input offset : tick [-2.0, 2.0] increment 0.1 required
+let total = drift + offset
+let first = round(total, 0, half-even)
+let complement = round(20 tick - total, 0, half-even)
+let residual = first + complement
+required field pair = if residual == 20 tick then residual else 0 tick
+observe field one = first
+observe field other = complement

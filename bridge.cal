@@ -1,0 +1,27 @@
+module units@3
+input dial : tick [0, 255000] increment 1 required
+let micro = convert(dial, microtick)
+let base = 25 * micro
+module bridge@3
+use units@3
+input x01 : tick [0, 255000] increment 1 required
+input x02 : tick [0, 255000] increment 1 required
+input x03 : tick [0, 255000] increment 1 required
+input x04 : tick [0, 255000] increment 1 required
+input x05 : tick [0, 255000] increment 1 required
+input x06 : tick [0, 255000] increment 1 required
+input x07 : tick [0, 255000] increment 1 required
+input x08 : tick [0, 255000] increment 1 required
+input x09 : tick [0, 255000] increment 1 required
+input x10 : tick [0, 255000] increment 1 required
+input x11 : tick [0, 255000] increment 1 required
+input x12 : tick [0, 255000] increment 1 required
+let binder = units::base(x01)
+let check = convert(x01 * 25, microtick)
+let sumA = x02 + x03 + x04 + x05 + x06
+let sumB = x07 + x08 + x09 + x10 + x11
+let skew = sumB - sumA
+required field normal = if check == binder then round(convert(binder - check, tick), 2, half-even) else 1 tick
+observe field monitor = if x12 > 100000 tick then round(x12 / 10000, 0, half-even) else 9 tick
+observe field balance = if skew >= 0 tick then round(skew / 100, 0, half-even) else 0 tick
+observe field residual = round(convert(check - binder, tick), 0, half-even)

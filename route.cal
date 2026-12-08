@@ -1,0 +1,9 @@
+module route@1
+input feeler : tick [0, 30000] increment 1 required
+input sample : tick [0, 500] increment 1 required
+input trim : tick [-20, 20] increment 1 required
+let anchor = feeler * 100
+let mode = sample + trim
+required field normal = anchor + mode
+required field balance = anchor - mode
+observe field monitor = sample + 1 tick
