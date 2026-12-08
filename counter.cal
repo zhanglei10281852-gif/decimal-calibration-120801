@@ -1,0 +1,10 @@
+module rotor-a
+input counter : step [0.0, 100.0] increment 0.1 required
+input reference : step [0.0, 100.0] increment 0.1 required
+input ambient : degree [0.0, 40.0] increment 0.1 optional
+let diff = counter - reference
+let adjusted = diff * 4101
+required field resolution = if diff > 0.2 step then round(adjusted, 0, half-even) else 0 step
+observe field total = round(counter * 101, 0, half-even)
+observe field raw = round(counter + reference, 0, half-even)
+observe field temp = round(ambient, 0, half-even)

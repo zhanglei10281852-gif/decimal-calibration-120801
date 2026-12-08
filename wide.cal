@@ -1,0 +1,7 @@
+module rotor-wide
+input counter : step [0, 4000] increment 1 required
+input offset : step [-10, 10] increment 1 required
+required field readout = counter
+let magnitude = counter * 100
+observe field forward = magnitude + offset
+observe field reverse = magnitude - offset
