@@ -30,12 +30,13 @@ export function reviewDesk(authorities) {
   return { lodge, lookup: (id) => structuredClone(sealed.get(id)), ledger };
 }
 
-export function readingPort(values, limit) {
+export function readingPort(values, limit, permitted = Object.keys(values)) {
   let consumed = 0;
   const history = [];
+  const allowed = new Set(permitted);
   return {
     get(name) {
-      if (!Object.hasOwn(values, name)) throw new Error('设备没有该类原读数');
+      if (!allowed.has(name) || !Object.hasOwn(values, name)) throw new Error('设备没有该类原读数');
       if (consumed >= limit) throw new Error('接手窗口的原读数次数已用完');
       consumed++;
       history.push(name);
@@ -43,4 +44,26 @@ export function readingPort(values, limit) {
     },
     history,
   };
+}
+
+export function packingPort(limit) {
+  const bags = new Map();
+
+  function close(batch, payload) {
+    if (!batch || !Array.isArray(payload)) throw new Error('缺少实际接手包');
+    const labels = payload.map(({ name }) => name);
+    if (labels.some((name) => typeof name !== 'string' || !name)) throw new Error('封包量需具名');
+    if (new Set(labels).size !== labels.length || payload.length > limit) throw new Error('封包位置不足');
+    const serialized = JSON.stringify(payload);
+    if (bags.has(batch) && bags.get(batch) !== serialized) throw new Error('同批移动台已经封包');
+    bags.set(batch, serialized);
+    return JSON.parse(serialized);
+  }
+
+  function collect(batch) {
+    if (!bags.has(batch)) throw new Error('尚无该批包件');
+    return JSON.parse(bags.get(batch));
+  }
+
+  return { close, collect };
 }
